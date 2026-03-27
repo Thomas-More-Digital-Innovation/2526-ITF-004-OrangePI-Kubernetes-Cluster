@@ -1,0 +1,9 @@
+---
+# Ansible Galaxy requirements for the OrangePi K3S cluster
+# Install with: ansible-galaxy collection install -r requirements.yaml
+
+collections:
+  - name: https://github.com/k3s-io/k3s-ansible.git
+    type: git
+    version: main   # pin to a specific tag or commit SHA for reproducibility
+                    # e.g. version: "v2.2.1"

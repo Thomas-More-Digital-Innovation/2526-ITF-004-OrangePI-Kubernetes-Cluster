@@ -1,0 +1,60 @@
+---
+# OrangePi 5-node K3S cluster — HA mode (3 servers + 3 agents)
+# Node IPs are defined in IPS.md
+k3s_cluster:
+  children:
+    server:
+      hosts:
+        192.168.1.51:   # orangepi-1 (primary server)
+        192.168.1.52:  # orangepi-2
+        192.168.1.53:  # orangepi-3
+    agent:
+      hosts:
+        192.168.1.54:  # orangepi-4
+        192.168.1.55:  # orangepi-5
+        192.168.1.56:   # orangepi-6
+
+  vars:
+    # --- Connection ---
+    ansible_port: 22
+    ansible_user: root
+    ansible_become: false          # already root, no sudo escalation needed
+    ansible_ssh_private_key_file: ~/.ssh/id_ed25519_k3s
+    ansible_ssh_common_args: "-o StrictHostKeyChecking=no"
+
+    # --- K3S version ---
+    k3s_version: v1.31.12+k3s1
+
+    # --- Cluster token ---
+    # Generate a secure token with: openssl rand -base64 64
+    # Encrypt with ansible-vault:   ansible-vault encrypt_string '<token>' --name token
+    token: "zMDCBsfYfmwTLpRgmiE8sDF/r32IeQfwPB2GNfbEnkB+TxZlALW3CBzppQORx7An1altb0znFEOuGmXv+iazYA=="  # REPLACE before deploying
+
+    # --- API endpoint (first server node) ---
+    api_endpoint: "{{ hostvars[groups['server'][0]]['ansible_host'] | default(groups['server'][0]) }}"
+
+    # --- Optional vars (uncomment to use) ---
+    # cluster_context: k3s-ansible
+    # api_port: 6443
+    # extra_server_args: ""
+    # extra_agent_args: ""
+    # k3s_server_location: /var/lib/rancher/k3s
+    # systemd_dir: /etc/systemd/system
+    # extra_service_envs: [ 'ENV_VAR1=VALUE1', 'ENV_VAR2=VALUE2' ]
+    # kubeconfig: ~/.kube/config   # where kubeconfig is written on the control node
+
+    # --- Extra manifests (uncomment to apply after cluster creation) ---
+    # extra_manifests: [ '/path/to/manifest1.yaml', '/path/to/manifest2.yaml' ]
+
+    # --- Airgap install (uncomment for offline environments) ---
+    # airgap_dir: /tmp/k3s-airgap-images
+
+    # --- Per-node config files ---
+    # server_config_yaml: |
+    #   # /etc/rancher/k3s/config.yaml on server nodes
+    #   # See https://docs.k3s.io/installation/configuration#configuration-file
+    # agent_config_yaml: |
+    #   # /etc/rancher/k3s/config.yaml on agent nodes
+    # registries_config_yaml: |
+    #   # /etc/rancher/k3s/registries.yaml — private registry config
+    #   # See https://docs.k3s.io/installation/private-registry
