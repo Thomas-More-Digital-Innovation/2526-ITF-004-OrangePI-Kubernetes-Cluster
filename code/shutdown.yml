@@ -1,0 +1,15 @@
+---
+- name: Shutdown all nodes in the Orange Pi cluster
+  hosts: k3s_cluster
+  gather_facts: false
+  tasks:
+    - name: Shutdown the nodes
+      ansible.builtin.shell: "sleep 2 && shutdown -h now"
+      async: 1
+      poll: 0
+      ignore_errors: true
+      register: shutdown_result
+
+    - name: Wait for shutdown to initiate
+      ansible.builtin.pause:
+        seconds: 5
