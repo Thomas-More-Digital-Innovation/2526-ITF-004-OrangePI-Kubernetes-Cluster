@@ -17,7 +17,7 @@ spec:
       - name: frontend
         image: r1036855/flask-frontend:latest
         ports:
-        - containerPort: 80
+        - containerPort: 8080
         env:
         - name: BACKEND_URL
           value: "/api/entries"
@@ -35,4 +35,4 @@ spec:
   ports:
   - protocol: TCP
     port: 80
-    targetPort: 80
+    targetPort: 8080
