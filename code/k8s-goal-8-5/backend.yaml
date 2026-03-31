@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-backend
+  namespace: flask-crud
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flask-backend
+  template:
+    metadata:
+      labels:
+        app: flask-backend
+    spec:
+      initContainers:
+      - name: db-migration
+        image: r1036855/flask-backend:latest
+        command: ["sh", "-c", "flask db upgrade"]
+        resources:
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        volumeMounts:
+        - name: db-storage
+          mountPath: /app/data
+      containers:
+      - name: backend
+        image: r1036855/flask-backend:latest
+        command: ["sh", "-c", "exec gunicorn --bind 0.0.0.0:5001 --workers 1 --timeout 120 crudapp:app"]
+        ports:
+        - containerPort: 5001
+        resources:
+          requests:
+            cpu: 300m
+            memory: 128Mi
+          limits:
+            cpu: 600m
+            memory: 256Mi
+        volumeMounts:
+        - name: db-storage
+          mountPath: /app/data
+      volumes:
+      - name: db-storage
+        persistentVolumeClaim:
+          claimName: sqlite-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flask-backend-service
+  namespace: flask-crud
+spec:
+  selector:
+    app: flask-backend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 5001
