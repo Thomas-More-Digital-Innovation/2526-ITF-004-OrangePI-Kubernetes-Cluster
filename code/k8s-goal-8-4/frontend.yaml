@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-frontend
+  namespace: flask-crud
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: flask-frontend
+  template:
+    metadata:
+      labels:
+        app: flask-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: r1036855/flask-frontend:latest
+        ports:
+        - containerPort: 80
+        env:
+        - name: BACKEND_URL
+          value: "/api/entries"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flask-frontend-service
+  namespace: flask-crud
+spec:
+  type: LoadBalancer
+  selector:
+    app: flask-frontend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80
